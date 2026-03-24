@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tails to Tune - AI Music Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #8a2be2;
+            --primary-dark: #6a1cb0;
+            --secondary: #ff6b8b;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .top-bar {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 8px 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .top-bar span {
+            background-color: white;
+            color: var(--primary);
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-left: 5px;
+            font-weight: 600;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            gap: 10px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        
+        .logo i {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--primary);
+        }
+        
+        .nav-links a.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .nav-cta {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .nav-cta:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* User Actions */
+        .user-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .user-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .user-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            display: none;
+            min-height: calc(100vh - 200px);
+            padding: 40px 0;
+        }
+        
+        .main-content.active {
+            display: block;
+        }
+        
+        /* Home Page */
+        .hero-section {
+            text-align: center;
+            padding: 60px 0;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            margin-bottom: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
+            z-index: -1;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.8);
+            max-width: 800px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+        
+        .gaming-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 50px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gaming-banner:hover {
+            transform: translateY(-5px);
+        }
+        
+        .gaming-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1511512578047-dfb367046420?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.2;
+        }
+        
+        .gaming-text h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .gaming-text p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .gaming-buttons {
+            display: flex;
+            gap: 15px;
+            z-index: 1;
+        }
+        
+        .gaming-btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .gaming-btn.primary {
+            background: white;
+            color: var(--dark);
+        }
+        
+        .gaming-btn.secondary {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        
+        .gaming-btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* Featured Section */
+        .featured-section {
+            margin: 60px 0;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .image-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .image-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(138, 43, 226, 0.2);
+        }
+        
+        .image-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .image-content {
+            padding: 20px;
+        }
+        
+        .image-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .image-desc {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        
+        /* Create Page */
+        .create-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+        
+        .create-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .create-card h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .create-card h2 i {
+            color: var(--primary);
+        }
+        
+        .song-description {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            color: white;
+            margin-bottom: 30px;
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .song-description:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .options-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .option-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .option-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .tools-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .tool-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .tool-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--primary);
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* Sample Music Section */
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .music-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .music-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(138, 43, 226, 0.2);
+        }
+        
+        .music-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .music-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .music-duration {
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+        }
+        
+        .music-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tag {
+            background: rgba(138, 43, 226, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.9);
+            cursor: pointer;
+        }
+        
+        .tag:hover {
+            background: rgba(138, 43, 226, 0.4);
+        }
+        
+        .music-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .music-artist {
+            color: var(--primary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        .music-likes {
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Generators Grid */
+        .generators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .generator-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .generator-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            background: rgba(138, 43, 226, 0.1);
+        }
+        
+        .generator-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .generator-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        /* Generator Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .close-modal {
+            font-size: 2rem;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: white;
+        }
+        
+        /* Generator Interface */
+        .generator-interface {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .generator-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .generator-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Artists Grid */
+        .artists-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .artist-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .artist-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+        
+        .artist-header {
+            padding: 25px;
+            text-align: center;
+            background: rgba(138, 43, 226, 0.1);
+            position: relative;
+        }
+        
+        .artist-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            border: 3px solid white;
+        }
+        
+        .artist-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+        
+        .artist-genre {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        
+        .artist-body {
+            padding: 25px;
+        }
+        
+        .artist-price {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .artist-price span {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .artist-features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+        
+        .artist-features li {
+            padding: 8px 0;
+            color: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .artist-features li i {
+            color: var(--success);
+        }
+        
+        .select-artist-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .select-artist-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Checkout Page */
+        .checkout-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .checkout-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .order-summary {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .payment-form {
+            margin-top: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .payment-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-top: 20px;
+        }
+        
+        .payment-btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* Delivery Page */
+        .delivery-page {
+            display: none;
+            padding: 40px 0;
+        }
+        
+        .delivery-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .delivery-icon {
+            font-size: 4rem;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+        
+        .delivery-title {
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .delivery-details {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* About Page */
+        .about-section {
+            padding: 40px 0;
+        }
+        
+        .about-content {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .team-member {
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .member-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: white;
+            border: 3px solid white;
+        }
+        
+        /* Footer */
+        footer {
+            background: rgba(26, 26, 46, 0.95);
+            padding: 50px 0 30px;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h4 {
+            margin-bottom: 20px;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .create-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .gaming-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .options-row {
+                flex-direction: column;
+            }
+            
+            .tools-row {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="top-bar">
+            <div class="container">
+                Special Offer: Get <span>40% OFF</span> on all premium plans!
+            </div>
+        </div>
+        <div class="container">
+            <nav>
+                <div class="logo" onclick="showPage('home')">
+                    <i class="fas fa-music"></i>
+                    Tails to Tune
+                </div>
+                <ul class="nav-links">
+                    <li><a class="nav-link active" data-page="home">Home</a></li>
+                    <li><a class="nav-link" data-page="create">Create</a></li>
+                    <li><a class="nav-link" data-page="generators">Generators</a></li>
+                    <li><a class="nav-link" data-page="artists">Artists</a></li>
+                    <li><a class="nav-link" data-page="about">About</a></li>
+                    <li><a class="nav-link" data-page="checkout" style="display:none;">Checkout</a></li>
+                </ul>
+                <div class="user-actions">
+                    <button class="user-btn" onclick="openAuthModal()">
+                        <i class="fas fa-user"></i> Sign In
+                    </button>
+                    <a class="nav-cta" data-page="create">Start Creating</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <main id="home" class="main-content active">
+        <div class="container">
+            <div class="hero-section">
+                <h1 class="hero-title">Welcome to Tails to Tune</h1>
+                <p class="hero-subtitle">Transform your ideas into studio-quality music with our advanced AI music generator. Create, customize, and collaborate with talented Indian artists.</p>
+                <a class="nav-cta" data-page="create" style="display: inline-block; margin-top: 20px;">
+                    Start Creating Free
+                </a>
+            </div>
+
+            <div class="gaming-banner" onclick="showPage('generators')">
+                <div class="gaming-text">
+                    <h2>Gaming Music Special</h2>
+                    <p>All the gaming related music and soundtracks can be found here. Create epic game scores, character themes, and immersive soundscapes.</p>
+                </div>
+                <div class="gaming-buttons">
+                    <a class="gaming-btn primary" data-page="generators">Learn More</a>
+                    <a class="gaming-btn secondary" data-page="create">Explore</a>
+                </div>
+            </div>
+
+            <div class="featured-section">
+                <h2 class="section-title">Featured Creations</h2>
+                <div class="image-grid">
+                    <div class="image-card" onclick="showPage('create')">
+                        <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Music Studio">
+                        <div class="image-content">
+                            <div class="image-title">AI Music Studio</div>
+                            <div class="image-desc">Create professional music with our AI-powered studio</div>
+                        </div>
+                    </div>
+                    <div class="image-card" onclick="openGenerator(appData.generators[0])">
+                        <img src="https://images.unsplash.com/photo-1518609878373-06d740f60d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Story Music">
+                        <div class="image-content">
+                            <div class="image-title">Story To Music</div>
+                            <div class="image-desc">Convert your stories into beautiful musical compositions</div>
+                        </div>
+                    </div>
+                    <div class="image-card" onclick="showPage('artists')">
+                        <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Indian Artists">
+                        <div class="image-content">
+                            <div class="image-title">Indian Artists</div>
+                            <div class="image-desc">Collaborate with talented Indian music artists</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Page -->
+    <main id="create" class="main-content">
+        <div class="container">
+            <div class="create-container">
+                <div class="create-card">
+                    <h2><i class="fas fa-plus-circle"></i> Create Songs</h2>
+                    
+                    <textarea class="song-description" placeholder="Describe your song... e.g. R&B with female vocals about Los Angeles">Lo-Fi instrumental song</textarea>
+                    
+                    <div class="options-row">
+                        <div class="option-btn active" onclick="toggleOption(this)">
+                            <i class="fas fa-circle"></i> Instrumental
+                        </div>
+                        <div class="option-btn" onclick="toggleOption(this)">
+                            <i class="fas fa-plus-circle"></i> Lyrics
+                        </div>
+                    </div>
+                    
+                    <div class="tools-row">
+                        <div class="tool-btn" onclick="generateMusic()">
+                            <i class="fas fa-music"></i> Create song
+                        </div>
+                        <div class="tool-btn" onclick="openGenerator(appData.generators[16])">
+                            <i class="fas fa-wave-square"></i> Create Sound
+                        </div>
+                        <div class="tool-btn" onclick="openGenerator(appData.generators[4])">
+                            <i class="fas fa-comment-dots"></i> Speak text
+                        </div>
+                        <div class="tool-btn" onclick="generateRandom()">
+                            <i class="fas fa-random"></i> Random
+                        </div>
+                    </div>
+                    
+                    <button class="generate-btn" onclick="generateMusic()">
+                        <i class="fas fa-magic"></i> Generate Music
+                    </button>
+                </div>
+                
+                <div class="create-card">
+                    <h2><i class="fas fa-headphones"></i> Sample Music</h2>
+                    <div class="music-grid" id="sampleMusicGrid">
+                        <!-- Sample music will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="create-card" style="margin-top: 30px;">
+                <h2><i class="fas fa-sliders-h"></i> Music Details</h2>
+                <div class="music-details-grid">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div>
+                            <h4 style="color: var(--primary); margin-bottom: 15px;">Key & Scale</h4>
+                            <div class="option-btn" onclick="selectDetail(this)" style="margin-bottom: 10px;">
+                                minor key
+                            </div>
+                            <div class="option-btn" onclick="selectDetail(this)">
+                                gregorian chant
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 style="color: var(--primary); margin-bottom: 15px;">Instruments</h4>
+                            <div class="option-btn" onclick="selectDetail(this)" style="margin-bottom: 10px;">
+                                soaring violin solo
+                            </div>
+                            <div class="option-btn" onclick="selectDetail(this)">
+                                rhodes piano
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 style="color: var(--primary); margin-bottom: 15px;">Genres</h4>
+                            <div class="option-btn" onclick="selectDetail(this)" style="margin-bottom: 10px;">
+                                pop
+                            </div>
+                            <div class="option-btn" onclick="selectDetail(this)">
+                                soft boom bap drums
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 style="color: var(--primary); margin-bottom: 15px;">Duration</h4>
+                            <div class="option-btn" onclick="selectDetail(this)" style="margin-bottom: 10px; text-align: center;">
+                                2:42
+                            </div>
+                            <div class="option-btn" onclick="selectDetail(this)" style="text-align: center;">
+                                3:19
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Generators Page -->
+    <main id="generators" class="main-content">
+        <div class="container">
+            <div class="hero-section">
+                <h1 class="hero-title">AI Music Generators</h1>
+                <p class="hero-subtitle">Choose from our specialized AI music generators designed for different creative needs and styles</p>
+            </div>
+            
+            <div class="generators-grid" id="generatorsGrid">
+                <!-- Generators will be loaded here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Artists Page -->
+    <main id="artists" class="main-content">
+        <div class="container">
+            <div class="hero-section">
+                <h1 class="hero-title">Featured Artists</h1>
+                <p class="hero-subtitle">Collaborate with talented Indian artists. Each artist has unique pricing based on their expertise and music type.</p>
+            </div>
+            
+            <div class="artists-grid" id="artistsGrid">
+                <!-- Artists will be loaded here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- About Page -->
+    <main id="about" class="main-content">
+        <div class="container">
+            <div class="about-content">
+                <h1 class="hero-title">About Tails to Tune</h1>
+                <p class="hero-subtitle" style="text-align: left; margin: 30px 0;">
+                    Tails to Tune is an innovative AI-powered music generation platform that transforms your creative ideas into professional-quality music. Our platform combines cutting-edge artificial intelligence with the expertise of talented Indian artists to deliver unique musical experiences.
+                </p>
+                
+                <div style="margin: 40px 0;">
+                    <h2 style="color: var(--primary); margin-bottom: 20px;">Our Mission</h2>
+                    <p style="color: rgba(255,255,255,0.8); line-height: 1.6;">
+                        To democratize music creation by making it accessible to everyone, regardless of musical background or technical expertise. We believe that everyone has a story to tell through music.
+                    </p>
+                </div>
+                
+                <div style="margin: 40px 0;">
+                    <h2 style="color: var(--primary); margin-bottom: 20px;">Our Team</h2>
+                    <div class="team-grid">
+                        <div class="team-member">
+                            <div class="member-avatar">AK</div>
+                            <h3>Arjun Kumar</h3>
+                            <p style="color: rgba(255,255,255,0.7);">Founder & AI Specialist</p>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">PM</div>
+                            <h3>Priya Mehta</h3>
+                            <p style="color: rgba(255,255,255,0.7);">Music Director</p>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">RS</div>
+                            <h3>Rohan Sharma</h3>
+                            <p style="color: rgba(255,255,255,0.7);">Lead Developer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Checkout Page -->
+    <main id="checkout" class="main-content">
+        <div class="container">
+            <div class="checkout-container">
+                <div class="checkout-card">
+                    <h2 style="color: white; margin-bottom: 30px; text-align: center;">
+                        <i class="fas fa-shopping-cart"></i> Checkout
+                    </h2>
+                    
+                    <div class="order-summary">
+                        <h4 style="color: var(--primary); margin-bottom: 20px;">Order Summary</h4>
+                        <div id="orderItems">
+                            <!-- Order items will be loaded here -->
+                        </div>
+                        <div class="order-total">
+                            <span>Total:</span>
+                            <span id="orderTotal">₹0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-form">
+                        <h4 style="color: var(--primary); margin-bottom: 20px;">Payment Details</h4>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Card Number</label>
+                            <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="form-group">
+                                <label class="form-label">Expiry Date</label>
+                                <input type="text" class="form-input" placeholder="MM/YY">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">CVV</label>
+                                <input type="text" class="form-input" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Name on Card</label>
+                            <input type="text" class="form-input" placeholder="John Doe">
+                        </div>
+                        
+                        <button class="payment-btn" onclick="processPayment()">
+                            <i class="fas fa-lock"></i> Pay Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delivery Page -->
+    <div id="delivery" class="delivery-page">
+        <div class="container">
+            <div class="delivery-card">
+                <div class="delivery-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2 class="delivery-title">Order Successful!</h2>
+                <p style="color: rgba(255,255,255,0.8); font-size: 1.1rem; margin-bottom: 30px;">
+                    Your music has been generated and will be delivered to your email.
+                </p>
+                
+                <div class="delivery-details">
+                    <h4 style="color: var(--primary); margin-bottom: 20px;">Delivery Details</h4>
+                    
+                    <div class="detail-row">
+                        <span>Order ID:</span>
+                        <span id="deliveryOrderId">TTT-2024-001</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span>Artist:</span>
+                        <span id="deliveryArtist">Aarav Sharma</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span>Music Type:</span>
+                        <span id="deliveryType">Lo-Fi Instrumental</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span>Delivery Date:</span>
+                        <span id="deliveryDate">Loading...</span>
+                    </div>
+                    
+                    <div class="detail-row" style="border-bottom: none;">
+                        <span>Amount Paid:</span>
+                        <span id="deliveryAmount">₹999</span>
+                    </div>
+                </div>
+                
+                <button class="payment-btn" onclick="showPage('create')" style="margin-top: 30px;">
+                    <i class="fas fa-music"></i> Create More Music
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-user"></i> Sign In / Register
+                </h3>
+                <span class="close-modal" onclick="closeAuthModal()">&times;</span>
+            </div>
+            
+            <div class="generator-interface">
+                <div id="loginForm">
+                    <h4 style="color: white; margin-bottom: 20px;">Sign In to Your Account</h4>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: white; display: block; margin-bottom: 10px;">
+                            Email Address
+                        </label>
+                        <input type="email" class="generator-input" placeholder="you@example.com" id="loginEmail">
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: white; display: block; margin-bottom: 10px;">
+                            Password
+                        </label>
+                        <input type="password" class="generator-input" placeholder="••••••••" id="loginPassword">
+                    </div>
+                    
+                    <button class="generate-btn" onclick="login()" style="margin-bottom: 15px;">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                    
+                    <p style="color: rgba(255,255,255,0.7); text-align: center;">
+                        Don't have an account? 
+                        <a onclick="showRegisterForm()" style="color: var(--primary); cursor: pointer; font-weight: 500;">Register here</a>
+                    </p>
+                </div>
+                
+                <div id="registerForm" style="display: none;">
+                    <h4 style="color: white; margin-bottom: 20px;">Create New Account</h4>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: white; display: block; margin-bottom: 10px;">
+                            Full Name
+                        </label>
+                        <input type="text" class="generator-input" placeholder="John Doe" id="registerName">
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: white; display: block; margin-bottom: 10px;">
+                            Email Address
+                        </label>
+                        <input type="email" class="generator-input" placeholder="you@example.com" id="registerEmail">
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: white; display: block; margin-bottom: 10px;">
+                            Password
+                        </label>
+                        <input type="password" class="generator-input" placeholder="••••••••" id="registerPassword">
+                    </div>
+                    
+                    <button class="generate-btn" onclick="register()" style="margin-bottom: 15px;">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                    
+                    <p style="color: rgba(255,255,255,0.7); text-align: center;">
+                        Already have an account? 
+                        <a onclick="showLoginForm()" style="color: var(--primary); cursor: pointer; font-weight: 500;">Sign in here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generator Modal -->
+    <div id="generatorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalGeneratorTitle">
+                    <i class="fas fa-magic"></i> Generator
+                </h3>
+                <span class="close-modal" onclick="closeGeneratorModal()">&times;</span>
+            </div>
+            
+            <div class="generator-interface" id="generatorInterface">
+                <!-- Generator interface will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>Tails to Tune</h4>
+                    <p style="color: rgba(255,255,255,0.7); margin-top: 15px;">AI Music Generator that transforms your ideas into professional music instantly.</p>
+                </div>
+                
+                <div>
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a data-page="home">Home</a></li>
+                        <li><a data-page="create">Create Music</a></li>
+                        <li><a data-page="generators">Generators</a></li>
+                        <li><a data-page="artists">Artists</a></li>
+                        <li><a data-page="about">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:support@tailstotune.com">support@tailstotune.com</a></li>
+                        <li><a>Help Center</a></li>
+                        <li><a>Live Chat</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2024 Tails to Tune. All rights reserved.</p>
+                <p style="margin-top: 10px; font-size: 0.9rem;">All the gaming related music can be found here.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data Storage
+        const appData = {
+            generators: [
+                { id: 1, name: "Story To Music Generator", icon: "fa-book", description: "Convert your stories into musical compositions" },
+                { id: 2, name: "Weather To Music Generator", icon: "fa-cloud-sun", description: "Generate music based on weather patterns" },
+                { id: 3, name: "Dream To Music Generator", icon: "fa-moon", description: "Transform dreams into musical interpretations" },
+                { id: 4, name: "Mood To Music Generator", icon: "fa-smile", description: "Create music based on your current mood" },
+                { id: 5, name: "Motion To Music Generator", icon: "fa-running", description: "Convert motion patterns into rhythmic music" },
+                { id: 6, name: "Slowed and Reverb Generator", icon: "fa-sliders-h", description: "Create slowed and reverbed versions of music" },
+                { id: 7, name: "Relaxing Music Generator", icon: "fa-spa", description: "Generate calming and relaxing music" },
+                { id: 8, name: "Vlog Music Generator", icon: "fa-video", description: "Create background music for vlogs" },
+                { id: 9, name: "Quotes to Music Generator", icon: "fa-quote-right", description: "Transform quotes into musical pieces" },
+                { id: 10, name: "Poems to Music Generator", icon: "fa-feather-alt", description: "Set poems to beautiful music" },
+                { id: 11, name: "Brainrot To Christmas Music", icon: "fa-holly-berry", description: "Transform any content into Christmas music" },
+                { id: 12, name: "Calming Classroom Music", icon: "fa-chalkboard-teacher", description: "Music for educational environments" },
+                { id: 13, name: "Box To Music Generator", icon: "fa-box", description: "Generate music from box patterns" },
+                { id: 14, name: "Anxiety To Song Generator", icon: "fa-heartbeat", description: "Convert feelings into therapeutic music" },
+                { id: 15, name: "Abracadabra Song Generator", icon: "fa-magic", description: "Magical music generation" },
+                { id: 16, name: "Trot Music Generator", icon: "fa-horse", description: "Create trotting rhythm music" },
+                { id: 17, name: "Music to Sleep by Generator", icon: "fa-bed", description: "Generate sleep-inducing music" }
+            ],
+            
+            sampleMusic: [
+                {
+                    id: 1,
+                    title: "Neon Dreams",
+                    duration: "2:42",
+                    tags: ["synthwave", "retro", "electronic"],
+                    artist: "Arjun Sharma",
+                    likes: 245,
+                    price: 499,
+                    image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                },
+                {
+                    id: 2,
+                    title: "Mumbai Nights",
+                    duration: "3:52",
+                    tags: ["bollywood", "pop", "dance"],
+                    artist: "Priya Patel",
+                    likes: 189,
+                    price: 599,
+                    image: "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                },
+                {
+                    id: 3,
+                    title: "Rise of the Fallen",
+                    duration: "3:19",
+                    tags: ["epic", "orchestral", "cinematic"],
+                    artist: "Rohan Kapoor",
+                    likes: 312,
+                    price: 799,
+                    image: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                },
+                {
+                    id: 4,
+                    title: "Sunshine & Smiles",
+                    duration: "2:58",
+                    tags: ["happy", "pop", "upbeat"],
+                    artist: "Aarav Sharma",
+                    likes: 167,
+                    price: 399,
+                    image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                }
+            ],
+            
+            artists: [
+                {
+                    id: 1,
+                    name: "Aarav Sharma",
+                    genre: "Lo-Fi & Chill",
+                    price: 499,
+                    features: ["1 song", "24hr delivery", "3 revisions", "HD quality"],
+                    popular: true,
+                    avatar: "AS"
+                },
+                {
+                    id: 2,
+                    name: "Priya Patel",
+                    genre: "Bollywood & Pop",
+                    price: 799,
+                    features: ["1 song", "48hr delivery", "5 revisions", "Studio quality"],
+                    popular: true,
+                    avatar: "PP"
+                },
+                {
+                    id: 3,
+                    name: "Rohan Kapoor",
+                    genre: "Cinematic & Orchestral",
+                    price: 1299,
+                    features: ["1 song", "72hr delivery", "Unlimited revisions", "4K quality"],
+                    popular: false,
+                    avatar: "RK"
+                },
+                {
+                    id: 4,
+                    name: "Sanya Verma",
+                    genre: "Electronic & EDM",
+                    price: 699,
+                    features: ["1 song", "24hr delivery", "3 revisions", "HD quality"],
+                    popular: true,
+                    avatar: "SV"
+                },
+                {
+                    id: 5,
+                    name: "Vikram Singh",
+                    genre: "Rock & Metal",
+                    price: 899,
+                    features: ["1 song", "48hr delivery", "4 revisions", "Studio quality"],
+                    popular: false,
+                    avatar: "VS"
+                },
+                {
+                    id: 6,
+                    name: "Neha Reddy",
+                    genre: "Classical Fusion",
+                    price: 999,
+                    features: ["1 song", "72hr delivery", "5 revisions", "4K quality"],
+                    popular: true,
+                    avatar: "NR"
+                }
+            ],
+            
+            currentOrder: {
+                artist: null,
+                musicType: "Lo-Fi instrumental",
+                price: 0,
+                orderId: null
+            },
+            
+            currentUser: null
+        };
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.main-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Hide delivery page
+            document.getElementById('delivery').style.display = 'none';
+            
+            // Show selected page
+            if (pageId === 'delivery') {
+                document.getElementById('delivery').style.display = 'block';
+                showDeliveryPage();
+            } else {
+                document.getElementById(pageId).classList.add('active');
+            }
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Show/hide checkout link
+            const checkoutLink = document.querySelector('a[data-page="checkout"]');
+            checkoutLink.style.display = pageId === 'checkout' || pageId === 'delivery' ? 'block' : 'none';
+            
+            // Load data for the page
+            if (pageId === 'create') {
+                loadSampleMusic();
+            } else if (pageId === 'generators') {
+                loadGenerators();
+            } else if (pageId === 'artists') {
+                loadArtists();
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize navigation
+        document.querySelectorAll('.nav-link, .nav-cta, .gaming-btn, .footer-links a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const pageId = this.dataset.page;
+                showPage(pageId);
+            });
+        });
+
+        // Add click event to logo
+        document.querySelector('.logo').addEventListener('click', function(e) {
+            e.preventDefault();
+            showPage('home');
+        });
+
+        // Toggle option buttons
+        function toggleOption(button) {
+            const parent = button.parentElement;
+            parent.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            button.classList.add('active');
+        }
+
+        // Select detail option
+        function selectDetail(element) {
+            element.classList.toggle('active');
+        }
+
+        // Load sample music
+        function loadSampleMusic() {
+            const grid = document.getElementById('sampleMusicGrid');
+            grid.innerHTML = '';
+            
+            appData.sampleMusic.forEach(music => {
+                const card = document.createElement('div');
+                card.className = 'music-card';
+                card.onclick = () => {
+                    appData.currentOrder.musicType = music.title;
+                    appData.currentOrder.price = music.price;
+                    updateOrderItems();
+                    showPage('artists');
+                };
+                card.innerHTML = `
+                    <div class="music-header">
+                        <div class="music-title">${music.title}</div>
+                        <div class="music-duration">${music.duration}</div>
+                    </div>
+                    <div class="music-tags">
+                        ${music.tags.map(tag => `<span class="tag" onclick="event.stopPropagation(); searchTag('${tag}')">${tag}</span>`).join('')}
+                    </div>
+                    <div class="music-info">
+                        <div class="music-artist" onclick="event.stopPropagation(); selectArtistByName('${music.artist}')">
+                            <i class="fas fa-user"></i> ${music.artist}
+                        </div>
+                        <div class="music-likes">
+                            <i class="fas fa-heart"></i> ${music.likes}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Search by tag
+        function searchTag(tag) {
+            alert(`Searching for music with tag: ${tag}`);
+            // In a real app, this would filter the music grid
+        }
+
+        // Select artist by name
+        function selectArtistByName(name) {
+            const artist = appData.artists.find(a => a.name === name);
+            if (artist) {
+                selectArtist(artist.id);
+            }
+        }
+
+        // Load generators
+        function loadGenerators() {
+            const grid = document.getElementById('generatorsGrid');
+            grid.innerHTML = '';
+            
+            appData.generators.forEach(generator => {
+                const card = document.createElement('div');
+                card.className = 'generator-card';
+                card.onclick = () => openGenerator(generator);
+                card.innerHTML = `
+                    <div class="generator-icon">
+                        <i class="fas ${generator.icon}"></i>
+                    </div>
+                    <div class="generator-name">${generator.name}</div>
+                    <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-top: 10px;">
+                        ${generator.description}
+                    </p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Load artists
+        function loadArtists() {
+            const grid = document.getElementById('artistsGrid');
+            grid.innerHTML = '';
+            
+            appData.artists.forEach(artist => {
+                const card = document.createElement('div');
+                card.className = 'artist-card';
+                card.onclick = () => selectArtist(artist.id);
+                card.innerHTML = `
+                    <div class="artist-header">
+                        <div class="artist-avatar">
+                            ${artist.avatar}
+                        </div>
+                        <div class="artist-name">${artist.name}</div>
+                        <div class="artist-genre">${artist.genre}</div>
+                    </div>
+                    <div class="artist-body">
+                        <div class="artist-price">
+                            ₹${artist.price} <span>per song</span>
+                        </div>
+                        
+                        <ul class="artist-features">
+                            ${artist.features.map(feature => `
+                                <li><i class="fas fa-check"></i> ${feature}</li>
+                            `).join('')}
+                        </ul>
+                        
+                        <button class="select-artist-btn" onclick="event.stopPropagation(); selectArtist(${artist.id})">
+                            <i class="fas fa-user-plus"></i> Select Artist
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Select artist
+        function selectArtist(artistId) {
+            const artist = appData.artists.find(a => a.id === artistId);
+            
+            // Check if user is logged in
+            if (!appData.currentUser) {
+                alert('Please sign in to select an artist');
+                openAuthModal();
+                return;
+            }
+            
+            // Update current order
+            appData.currentOrder.artist = artist.name;
+            appData.currentOrder.price = artist.price;
+            
+            // Update order items
+            updateOrderItems();
+            
+            // Go to checkout
+            showPage('checkout');
+        }
+
+        // Update order items
+        function updateOrderItems() {
+            const orderItems = document.getElementById('orderItems');
+            const orderTotal = document.getElementById('orderTotal');
+            
+            if (appData.currentOrder.artist) {
+                orderItems.innerHTML = `
+                    <div class="order-item">
+                        <span>Artist: ${appData.currentOrder.artist}</span>
+                        <span>₹${appData.currentOrder.price}</span>
+                    </div>
+                    <div class="order-item">
+                        <span>Music Type: ${appData.currentOrder.musicType}</span>
+                        <span>Included</span>
+                    </div>
+                    <div class="order-item">
+                        <span>Delivery</span>
+                        <span>Free</span>
+                    </div>
+                `;
+                
+                orderTotal.textContent = `₹${appData.currentOrder.price}`;
+            } else {
+                orderItems.innerHTML = '<p style="color: rgba(255,255,255,0.7); text-align: center;">No items selected</p>';
+                orderTotal.textContent = '₹0';
+            }
+        }
+
+        // Process payment
+        function processPayment() {
+            // Check if user is logged in
+            if (!appData.currentUser) {
+                alert('Please sign in to complete payment');
+                openAuthModal();
+                return;
+            }
+            
+            if (appData.currentOrder.price === 0) {
+                alert('Please select an artist first');
+                showPage('artists');
+                return;
+            }
+            
+            // Generate order ID
+            const orderId = 'TTT-' + Date.now().toString().slice(-6);
+            appData.currentOrder.orderId = orderId;
+            
+            // Calculate delivery date (3 days from now)
+            const deliveryDate = new Date();
+            deliveryDate.setDate(deliveryDate.getDate() + 3);
+            
+            // Update delivery page
+            document.getElementById('deliveryOrderId').textContent = orderId;
+            document.getElementById('deliveryArtist').textContent = appData.currentOrder.artist;
+            document.getElementById('deliveryType').textContent = appData.currentOrder.musicType;
+            document.getElementById('deliveryAmount').textContent = `₹${appData.currentOrder.price}`;
+            document.getElementById('deliveryDate').textContent = deliveryDate.toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Show delivery page
+            showPage('delivery');
+        }
+
+        // Show delivery page
+        function showDeliveryPage() {
+            // Already updated in processPayment
+        }
+
+        // Open generator
+        function openGenerator(generator) {
+            const modal = document.getElementById('generatorModal');
+            const title = document.getElementById('modalGeneratorTitle');
+            const interface = document.getElementById('generatorInterface');
+            
+            // Update modal title
+            title.innerHTML = `<i class="fas ${generator.icon}"></i> ${generator.name}`;
+            
+            // Create generator interface
+            interface.innerHTML = `
+                <p style="color: rgba(255,255,255,0.8); margin-bottom: 20px;">
+                    ${generator.description}
+                </p>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="color: white; display: block; margin-bottom: 10px;">
+                        Describe what you want to generate:
+                    </label>
+                    <input type="text" class="generator-input" placeholder="Enter your input here..." id="generatorInput">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="color: white; display: block; margin-bottom: 10px;">
+                        Select style:
+                    </label>
+                    <select class="generator-input" id="generatorStyle">
+                        <option>Instrumental</option>
+                        <option>With Vocals</option>
+                        <option>Electronic</option>
+                        <option>Orchestral</option>
+                        <option>Ambient</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <label style="color: white; display: block; margin-bottom: 10px;">
+                        Duration:
+                    </label>
+                    <input type="range" class="generator-input" min="30" max="300" value="120" style="padding: 0;" id="generatorDuration" oninput="updateDuration(this.value)">
+                    <div style="color: rgba(255,255,255,0.7); text-align: center; margin-top: 5px;" id="durationDisplay">2:00 minutes</div>
+                </div>
+                
+                <button class="generate-btn" onclick="generateFromGenerator()">
+                    <i class="fas fa-magic"></i> Generate with ${generator.name}
+                </button>
+            `;
+            
+            // Show modal
+            modal.style.display = 'flex';
+        }
+
+        // Update duration display
+        function updateDuration(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            document.getElementById('durationDisplay').textContent = 
+                `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds} minutes`;
+        }
+
+        // Close generator modal
+        function closeGeneratorModal() {
+            document.getElementById('generatorModal').style.display = 'none';
+        }
+
+        // Generate from generator
+        function generateFromGenerator() {
+            const input = document.getElementById('generatorInput').value;
+            const style = document.getElementById('generatorStyle').value;
+            const duration = document.getElementById('generatorDuration').value;
+            
+            if (!input.trim()) {
+                alert('Please enter a description for generation');
+                return;
+            }
+            
+            alert(`Generating ${style} music about "${input}" for ${duration} seconds... This would connect to the AI generator in a real application.`);
+            
+            // Update current order
+            appData.currentOrder.musicType = `${style} - ${input.substring(0, 20)}...`;
+            
+            closeGeneratorModal();
+            
+            // Suggest artist selection
+            setTimeout(() => {
+                showPage('artists');
+            }, 500);
+        }
+
+        // Generate music
+        function generateMusic() {
+            const description = document.querySelector('.song-description').value;
+            const hasLyrics = document.querySelector('.option-btn.active').textContent.includes('Lyrics');
+            
+            if (!description.trim()) {
+                alert('Please describe your song');
+                return;
+            }
+            
+            // Show generating animation
+            const btn = document.querySelector('.generate-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            btn.disabled = true;
+            
+            // Update current order
+            appData.currentOrder.musicType = description;
+            
+            // Simulate generation
+            setTimeout(() => {
+                alert(`Your ${hasLyrics ? 'song with lyrics' : 'instrumental'} about "${description}" is ready! To get professional quality, please select an artist.`);
+                
+                // Reset button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                // Suggest artist selection
+                showPage('artists');
+            }, 2000);
+        }
+
+        // Generate random music
+        function generateRandom() {
+            const randomDescriptions = [
+                "Synthwave retro future",
+                "Indian classical fusion",
+                "Epic cinematic orchestral",
+                "Chill lo-fi beats",
+                "Bollywood dance pop"
+            ];
+            
+            const randomDescription = randomDescriptions[Math.floor(Math.random() * randomDescriptions.length)];
+            document.querySelector('.song-description').value = randomDescription;
+            
+            // Randomly select instrumental or lyrics
+            const options = document.querySelectorAll('.option-btn');
+            const randomOption = Math.random() > 0.5 ? options[0] : options[1];
+            toggleOption(randomOption);
+            
+            alert(`Random theme generated: "${randomDescription}"`);
+        }
+
+        // Auth Modal Functions
+        function openAuthModal() {
+            document.getElementById('authModal').style.display = 'flex';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+        }
+
+        function showRegisterForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function showLoginForm() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                alert('Please enter both email and password');
+                return;
+            }
+            
+            // Simulate login
+            appData.currentUser = {
+                name: email.split('@')[0],
+                email: email
+            };
+            
+            alert(`Welcome back, ${appData.currentUser.name}!`);
+            closeAuthModal();
+            updateUserUI();
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (!name || !email || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            // Simulate registration
+            appData.currentUser = {
+                name: name,
+                email: email
+            };
+            
+            alert(`Welcome to Tails to Tune, ${name}! Your account has been created.`);
+            closeAuthModal();
+            updateUserUI();
+        }
+
+        function updateUserUI() {
+            const userActions = document.querySelector('.user-actions');
+            if (appData.currentUser) {
+                userActions.innerHTML = `
+                    <div class="user-avatar" onclick="showUserMenu()">
+                        ${appData.currentUser.name.charAt(0).toUpperCase()}
+                    </div>
+                    <a class="nav-cta" data-page="create">Start Creating</a>
+                `;
+            } else {
+                userActions.innerHTML = `
+                    <button class="user-btn" onclick="openAuthModal()">
+                        <i class="fas fa-user"></i> Sign In
+                    </button>
+                    <a class="nav-cta" data-page="create">Start Creating</a>
+                `;
+            }
+        }
+
+        function showUserMenu() {
+            alert(`Logged in as ${appData.currentUser.name}\nEmail: ${appData.currentUser.email}\n\nOptions:\n1. View Profile\n2. My Orders\n3. Settings\n4. Logout`);
+            
+            // Simple logout option
+            if (confirm('Do you want to logout?')) {
+                appData.currentUser = null;
+                updateUserUI();
+                alert('You have been logged out');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSampleMusic();
+            loadGenerators();
+            loadArtists();
+            updateOrderItems();
+            updateUserUI();
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                const modals = ['generatorModal', 'authModal'];
+                modals.forEach(modalId => {
+                    const modal = document.getElementById(modalId);
+                    if (event.target === modal) {
+                        if (modalId === 'generatorModal') closeGeneratorModal();
+                        if (modalId === 'authModal') closeAuthModal();
+                    }
+                });
+            });
+            
+            // Add click events to all interactive elements
+            document.querySelectorAll('.image-card, .music-card, .generator-card, .artist-card, .gaming-banner').forEach(element => {
+                element.style.cursor = 'pointer';
+            });
+        });
+    </script>
+</body>
+</html>
+
